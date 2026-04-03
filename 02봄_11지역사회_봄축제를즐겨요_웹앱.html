@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌸 봄꽃 축제 여행 지도 🌸</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: linear-gradient(135deg, #e8f5e9 0%, #fff8e1 50%, #fce4ec 100%);
+    min-height: 100vh;
+    font-family: 'Jua', 'Noto Sans KR', sans-serif;
+    overflow-x: hidden;
+  }
+  .header {
+    text-align: center;
+    padding: 25px 20px 15px;
+    background: linear-gradient(90deg, #ff8a80, #ff80ab, #ea80fc, #82b1ff, #80d8ff, #a7ffeb, #ccff90, #ffff8d, #ffd180, #ff8a80);
+    background-size: 300% 100%;
+    animation: rainbow 8s ease infinite;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  }
+  @keyframes rainbow {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  .header h1 {
+    font-size: 2.8em; color: #fff;
+    text-shadow: 3px 3px 6px rgba(0,0,0,0.3); letter-spacing: 3px;
+  }
+  .header p {
+    font-size: 1.4em; color: #fff;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.2); margin-top: 5px;
+  }
+  .guide-bar {
+    text-align: center; padding: 14px;
+    background: #fff3e0; border-bottom: 3px dashed #ffb74d;
+    font-size: 1.35em; color: #e65100;
+    animation: pulse-text 2s ease-in-out infinite;
+  }
+  @keyframes pulse-text {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+  }
+  .legend {
+    display: flex; flex-wrap: wrap; justify-content: center;
+    gap: 12px; padding: 15px 20px 10px; max-width: 900px; margin: 0 auto;
+  }
+  .legend-item {
+    display: flex; align-items: center; gap: 6px; background: #fff;
+    padding: 8px 14px; border-radius: 20px; font-size: 1.05em;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .legend-dot {
+    width: 18px; height: 18px; border-radius: 50%; display: inline-block;
+  }
+  .map-container {
+    display: flex; justify-content: center; align-items: flex-start;
+    padding: 10px 20px 20px; max-width: 1100px; margin: 0 auto;
+  }
+  .map-area {
+    position: relative; width: 700px; height: 820px;
+  }
+  svg.korea-map {
+    width: 100%; height: 100%;
+    filter: drop-shadow(4px 4px 8px rgba(0,0,0,0.15));
+  }
+  .festival-btn {
+    position: absolute; width: 62px; height: 62px;
+    border-radius: 50%; border: 4px solid #fff; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.9em; box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+    transition: all 0.3s ease; z-index: 10;
+    animation: float 3s ease-in-out infinite;
+    transform: translate(-50%, -50%);
+  }
+  .festival-btn:hover {
+    transform: translate(-50%, -50%) scale(1.3);
+    box-shadow: 0 6px 25px rgba(0,0,0,0.35); z-index: 20;
+  }
+  .festival-btn:active { transform: translate(-50%, -50%) scale(1.1); }
+  .festival-btn .label {
+    position: absolute; bottom: -26px; white-space: nowrap;
+    font-size: 0.42em; font-weight: 900; color: #333;
+    background: rgba(255,255,255,0.93); padding: 3px 9px;
+    border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    pointer-events: none;
+  }
+  @keyframes float {
+    0%, 100% { margin-top: 0; }
+    50% { margin-top: -8px; }
+  }
+  .festival-btn:nth-child(2) { animation-delay: 0.3s; }
+  .festival-btn:nth-child(3) { animation-delay: 0.6s; }
+  .festival-btn:nth-child(4) { animation-delay: 0.9s; }
+  .festival-btn:nth-child(5) { animation-delay: 1.2s; }
+  .festival-btn:nth-child(6) { animation-delay: 1.5s; }
+  .festival-btn:nth-child(7) { animation-delay: 1.8s; }
+  .festival-btn:nth-child(8) { animation-delay: 2.1s; }
+  .festival-btn:nth-child(9) { animation-delay: 2.4s; }
+
+  /* Overlay & Popup */
+  .overlay {
+    display: none; position: fixed; top: 0; left: 0;
+    width: 100vw; height: 100vh; background: rgba(0,0,0,0.55);
+    z-index: 1000; justify-content: center; align-items: center;
+    animation: fadeIn 0.3s ease;
+  }
+  .overlay.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .popup {
+    background: #fff; border-radius: 28px; width: 90%; max-width: 520px;
+    max-height: 90vh; overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  @keyframes popIn {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .popup-header {
+    padding: 25px 25px 15px; text-align: center;
+    border-radius: 28px 28px 0 0; position: relative;
+  }
+  .popup-header h2 {
+    font-size: 2.2em; color: #fff;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+  }
+  .popup-header .month-badge {
+    display: inline-block; background: rgba(255,255,255,0.35);
+    color: #fff; font-size: 1.3em; font-weight: 700;
+    padding: 6px 20px; border-radius: 20px; margin-top: 8px;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.15);
+  }
+  .popup-image {
+    width: 100%; height: 230px; object-fit: cover;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 7.5em; background: #f5f5f5;
+  }
+  .popup-body { padding: 22px 28px 28px; }
+  .popup-body .info-row {
+    display: flex; align-items: flex-start; margin-bottom: 14px;
+    font-size: 1.25em; line-height: 1.6;
+  }
+  .popup-body .info-row .icon {
+    font-size: 1.4em; margin-right: 12px; min-width: 35px; text-align: center;
+  }
+  .popup-body .info-row .text { color: #444; }
+  .popup-body .info-row .text strong { color: #222; }
+  .popup-body .feature-box {
+    background: linear-gradient(135deg, #f3e5f5, #e8eaf6);
+    border-radius: 16px; padding: 16px 20px; margin-top: 10px;
+    font-size: 1.2em; line-height: 1.7; color: #4a148c;
+    border-left: 5px solid #ab47bc;
+  }
+  .close-btn {
+    position: absolute; top: 15px; right: 18px;
+    width: 48px; height: 48px; border-radius: 50%;
+    border: 3px solid #fff; background: rgba(255,255,255,0.3);
+    color: #fff; font-size: 1.8em; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s ease; z-index: 10;
+  }
+  .close-btn:hover { background: rgba(255,255,255,0.5); transform: scale(1.15); }
+  .footer-note {
+    text-align: center; padding: 10px 20px 25px; font-size: 1.1em; color: #888;
+  }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>🌸 봄꽃 축제 여행 지도 🌺</h1>
+  <p>우리나라 봄 축제를 알아보아요!</p>
+</div>
+<div class="guide-bar">👆 꽃을 눌러서 축제 정보를 확인해 보세요!</div>
+<div class="legend">
+  <div class="legend-item"><span class="legend-dot" style="background:#f06292;"></span> 3월 축제</div>
+  <div class="legend-item"><span class="legend-dot" style="background:#ffb74d;"></span> 4월 축제</div>
+  <div class="legend-item"><span class="legend-dot" style="background:#81c784;"></span> 5월 축제</div>
+  <div class="legend-item"><span class="legend-dot" style="background:#9575cd;"></span> 4~5월 축제</div>
+</div>
+
+<div class="map-container">
+  <div class="map-area">
+    <svg class="korea-map" viewBox="0 0 700 820" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="landGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#c8e6c9"/>
+          <stop offset="50%" style="stop-color:#a5d6a7"/>
+          <stop offset="100%" style="stop-color:#81c784"/>
+        </linearGradient>
+        <linearGradient id="seaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#e3f2fd"/>
+          <stop offset="100%" style="stop-color:#bbdefb"/>
+        </linearGradient>
+        <linearGradient id="jejuGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#c8e6c9"/>
+          <stop offset="100%" style="stop-color:#a5d6a7"/>
+        </linearGradient>
+      </defs>
+      <!-- Sea -->
+      <rect width="700" height="820" fill="url(#seaGrad)" rx="20"/>
+      <g opacity="0.12">
+        <path d="M0,750 Q175,730 350,750 Q525,770 700,750" stroke="#1976d2" fill="none" stroke-width="2"/>
+        <path d="M0,770 Q175,750 350,770 Q525,790 700,770" stroke="#1976d2" fill="none" stroke-width="2"/>
+        <path d="M0,790 Q175,770 350,790 Q525,810 700,790" stroke="#1976d2" fill="none" stroke-width="2"/>
+      </g>
+      <!-- South Korea mainland -->
+      <path d="M 137.7,182.8 L 123.2,189.3 L 126.1,194.4 L 137.7,198.3 L 137.7,204.7 L 147.8,207.2 L 152.1,213.6 L 157.9,220.1 L 162.2,226.5 L 157.9,230.3 L 163.7,234.2 L 162.2,239.3 L 166.6,245.7 L 172.3,253.4 L 176.7,262.4 L 186.8,271.4 L 181.0,281.7 L 169.4,288.1 L 157.9,294.5 L 140.6,300.9 L 126.1,309.9 L 118.9,317.6 L 123.2,326.6 L 129.0,335.6 L 140.6,345.8 L 152.1,356.1 L 157.9,365.1 L 162.2,374.1 L 159.3,384.3 L 155.0,394.6 L 157.9,403.6 L 152.1,412.6 L 147.8,422.8 L 143.4,433.1 L 140.6,442.1 L 143.4,451.1 L 147.8,461.3 L 143.4,471.6 L 140.6,480.6 L 143.4,489.6 L 140.6,499.8 L 137.7,510.1 L 133.3,519.1 L 134.8,528.1 L 130.4,538.3 L 133.3,547.3 L 136.2,555.0 L 133.3,561.4 L 129.0,570.4 L 137.7,579.4 L 143.4,589.7 L 155.0,599.9 L 157.9,612.8 L 159.3,621.7 L 165.1,628.2 L 176.7,630.7 L 186.8,628.2 L 198.3,625.6 L 209.9,628.2 L 220.0,624.3 L 234.4,617.9 L 244.6,612.8 L 256.1,605.1 L 270.6,599.9 L 285.0,596.1 L 299.4,589.7 L 313.9,583.3 L 325.4,574.3 L 335.6,566.6 L 345.7,561.4 L 360.1,564.0 L 374.6,566.6 L 389.0,561.4 L 403.4,557.6 L 417.9,561.4 L 432.3,564.0 L 446.8,560.2 L 458.3,553.7 L 469.9,548.6 L 480.0,544.7 L 490.1,538.3 L 504.6,531.9 L 516.1,528.1 L 523.3,525.5 L 527.7,522.9 L 530.6,519.1 L 533.4,515.2 L 534.9,510.1 L 542.1,502.4 L 552.2,493.4 L 562.3,484.4 L 568.1,474.2 L 571.0,463.9 L 571.0,454.9 L 568.1,442.1 L 565.2,429.2 L 568.1,416.4 L 571.0,406.1 L 568.1,397.2 L 571.0,386.9 L 573.9,374.1 L 576.8,361.2 L 576.8,348.4 L 573.9,335.6 L 571.0,322.7 L 573.9,309.9 L 576.8,297.1 L 573.9,284.2 L 566.7,271.4 L 552.2,258.6 L 545.0,245.7 L 542.1,232.9 L 540.7,220.1 L 533.4,207.2 L 523.3,194.4 L 513.2,185.4 L 501.7,176.4 L 490.1,166.2 L 475.7,155.9 L 465.6,146.9 L 455.4,137.9 L 446.8,127.7 L 436.7,117.4 L 432.3,108.4 L 426.6,99.4 L 423.7,89.2 L 419.3,78.9 L 417.9,73.8 L 397.7,76.3 L 371.7,82.8 L 350.0,89.2 L 328.3,95.6 L 306.7,104.6 L 287.9,112.3 L 273.4,121.2 L 259.0,130.2 L 244.6,140.5 L 230.1,150.8 L 215.7,157.2 L 198.3,162.3 L 181.0,168.7 L 166.6,172.6 L 152.1,179.0 L 137.7,182.8 Z" fill="url(#landGrad)" stroke="#388e3c" stroke-width="2.5" stroke-linejoin="round"/>
+      <!-- Jeju Island -->
+      <path d="M 108.8,728.3 L 123.2,733.4 L 137.7,738.5 L 152.1,743.7 L 166.6,748.8 L 181.0,753.9 L 195.4,759.1 L 209.9,760.3 L 224.3,759.1 L 238.8,756.5 L 248.9,752.7 L 256.1,746.2 L 259.0,741.1 L 256.1,734.7 L 248.9,730.8 L 234.4,728.3 L 220.0,727.0 L 205.6,724.4 L 191.1,723.1 L 176.7,723.1 L 162.2,724.4 L 147.8,724.4 L 133.3,725.7 L 118.9,728.3 L 108.8,728.3 Z" fill="url(#jejuGrad)" stroke="#388e3c" stroke-width="2.5" stroke-linejoin="round"/>
+      <!-- Subtle province hints -->
+      <g font-family="'Jua', sans-serif" font-size="15" fill="#2e7d32" opacity="0.4" text-anchor="middle">
+        <text x="227.2" y="202.5">서울·경기</text>
+        <text x="443.9" y="191.8">강원</text>
+        <text x="227.2" y="345.8">충청</text>
+        <text x="487.2" y="410.0">경북</text>
+        <text x="198.3" y="512.7">전라</text>
+        <text x="443.9" y="499.8">경남</text>
+        <text x="176.7" y="751.2">제주</text>
+      </g>
+      <!-- Compass -->
+      <g transform="translate(635, 75)">
+        <circle cx="0" cy="0" r="28" fill="rgba(255,255,255,0.8)" stroke="#4caf50" stroke-width="2"/>
+        <text x="0" y="-10" text-anchor="middle" font-size="11" fill="#888" font-family="'Jua',sans-serif">N</text>
+        <polygon points="0,-22 -5,-8 5,-8" fill="#e53935"/>
+        <polygon points="0,22 -5,8 5,8" fill="#bbb"/>
+      </g>
+    </svg>
+
+    <!-- Festival Buttons -->
+    <div class="festival-btn" style="left:313.9px;top:546.0px;background:linear-gradient(135deg,#fff0f5,#ffe0e8);" onclick="openPopup('gwangyang')">
+      🌸<span class="label">광양 매화</span>
+    </div>
+    <div class="festival-btn" style="left:241.7px;top:385.6px;background:linear-gradient(135deg,#fff0f0,#ffe0e0);" onclick="openPopup('nonsan')">
+      🍓<span class="label">논산 딸기</span>
+    </div>
+    <div class="festival-btn" style="left:334.1px;top:569.1px;background:linear-gradient(135deg,#f8e0ff,#f0c0ff);" onclick="openPopup('yeosu')">
+      🌺<span class="label">여수 진달래</span>
+    </div>
+    <div class="festival-btn" style="left:230.1px;top:211.1px;background:linear-gradient(135deg,#fffff0,#fff9c4);" onclick="openPopup('eungbong')">
+      💛<span class="label">응봉산 개나리</span>
+    </div>
+    <div class="festival-btn" style="left:215.7px;top:214.9px;background:linear-gradient(135deg,#fff5f5,#ffebee);" onclick="openPopup('yeouido')">
+      🌸<span class="label">여의도 벚꽃</span>
+    </div>
+    <div class="festival-btn" style="left:298.0px;top:327.9px;background:linear-gradient(135deg,#fffff0,#f9fbe7);" onclick="openPopup('cheongju')">
+      🌼<span class="label">청주 유채꽃</span>
+    </div>
+    <div class="festival-btn" style="left:256.1px;top:244.5px;background:linear-gradient(135deg,#ffe8f0,#fce4ec);" onclick="openPopup('everland')">
+      🌷<span class="label">에버랜드 튤립</span>
+    </div>
+    <div class="festival-btn" style="left:157.9px;top:529.3px;background:linear-gradient(135deg,#f0f8ff,#e8f5e9);" onclick="openPopup('hampyeong')">
+      🦋<span class="label">함평 나비</span>
+    </div>
+    <div class="festival-btn" style="left:165.1px;top:739.8px;background:linear-gradient(135deg,#fffff0,#fff9c4);" onclick="openPopup('jeju')">
+      🌻<span class="label">제주 유채꽃</span>
+    </div>
+  </div>
+</div>
+
+<!-- Popup Overlay -->
+<div class="overlay" id="overlay" onclick="closePopup(event)">
+  <div class="popup" id="popup" onclick="event.stopPropagation()">
+    <div class="popup-header" id="popupHeader">
+      <button class="close-btn" onclick="closePopup(event, true)">&times;</button>
+      <h2 id="popupTitle"></h2>
+      <div class="month-badge" id="popupMonth"></div>
+    </div>
+    <div class="popup-image" id="popupImage"></div>
+    <div class="popup-body" id="popupBody"></div>
+  </div>
+</div>
+<div class="footer-note">🌿 꽃을 클릭하면 축제 정보를 볼 수 있어요! 🌿</div>
+
+<script>
+const festivals = {
+  gwangyang: {
+    title: "광양 매화축제", month: "🗓️ 3월", emoji: "🌸",
+    headerColor: "linear-gradient(135deg, #f48fb1, #f06292)",
+    image: "🌸🏔️", location: "전라남도 광양시 다압면 매화마을",
+    period: "매년 3월 중순 ~ 3월 하순", flower: "매화 (하얀색, 분홍색 꽃잎)",
+    features: ["✨ 하얀 매화꽃이 마을 전체를 덮어요!", "🏔️ 섬진강 옆에서 매화꽃을 볼 수 있어요", "🍯 달콤한 매실 음식도 먹을 수 있어요", "📸 매화꽃 터널이 정말 예뻐요!"]
+  },
+  nonsan: {
+    title: "논산 딸기축제", month: "🗓️ 3월", emoji: "🍓",
+    headerColor: "linear-gradient(135deg, #ef5350, #e53935)",
+    image: "🍓🌱", location: "충청남도 논산시",
+    period: "매년 3월 중순 ~ 3월 하순", flower: "딸기 (빨간 열매, 하얀 꽃)",
+    features: ["🍓 직접 딸기를 따서 먹을 수 있어요!", "🧁 딸기잼, 딸기케이크를 만들어요", "🎪 재미있는 딸기 체험을 할 수 있어요", "😋 논산 딸기는 정말 달고 맛있어요!"]
+  },
+  yeosu: {
+    title: "여수 진달래축제", month: "🗓️ 3월", emoji: "🌺",
+    headerColor: "linear-gradient(135deg, #ab47bc, #8e24aa)",
+    image: "🌺⛰️", location: "전라남도 여수시 영취산",
+    period: "매년 3월 하순 ~ 4월 초순", flower: "진달래 (분홍색, 보라색 꽃잎)",
+    features: ["⛰️ 영취산이 온통 분홍색으로 변해요!", "🌸 산 전체가 진달래꽃으로 가득해요", "🚶 꽃길을 걸으며 산책할 수 있어요", "🌊 바다도 함께 볼 수 있어요!"]
+  },
+  eungbong: {
+    title: "응봉산 개나리축제", month: "🗓️ 3월", emoji: "💛",
+    headerColor: "linear-gradient(135deg, #fdd835, #f9a825)",
+    image: "💛🌿", location: "서울특별시 성동구 응봉산",
+    period: "매년 3월 하순 ~ 4월 초순", flower: "개나리 (노란색 꽃잎)",
+    features: ["💛 산이 온통 노란색으로 변해요!", "🌇 서울 시내를 내려다볼 수 있어요", "🚇 지하철로 쉽게 갈 수 있어요", "📸 노란 꽃길이 정말 예뻐요!"]
+  },
+  yeouido: {
+    title: "여의도 벚꽃축제", month: "🗓️ 4월", emoji: "🌸",
+    headerColor: "linear-gradient(135deg, #f48fb1, #ec407a)",
+    image: "🌸🏙️", location: "서울특별시 영등포구 여의도 윤중로",
+    period: "매년 4월 초순 ~ 4월 중순", flower: "벚꽃 (연분홍색 꽃잎)",
+    features: ["🌸 벚꽃 터널이 아주 길게 이어져요!", "🌬️ 꽃잎이 눈처럼 내려요 (벚꽃비!)", "🌃 밤에 보는 벚꽃도 정말 예뻐요", "🎭 공연과 먹거리도 많아요!"]
+  },
+  cheongju: {
+    title: "청주 유채꽃축제", month: "🗓️ 5월", emoji: "🌼",
+    headerColor: "linear-gradient(135deg, #c0ca33, #9e9d24)",
+    image: "🌼🌾", location: "충청북도 청주시",
+    period: "매년 5월 초순 ~ 5월 중순", flower: "유채꽃 (노란색 꽃잎)",
+    features: ["🌼 넓은 들판이 노란색으로 가득해요!", "📸 예쁜 사진을 찍기 좋아요", "🎨 꽃밭에서 그림도 그릴 수 있어요", "🌿 봄바람과 함께 산책해요!"]
+  },
+  everland: {
+    title: "에버랜드 튤립축제", month: "🗓️ 5월", emoji: "🌷",
+    headerColor: "linear-gradient(135deg, #e91e63, #c2185b)",
+    image: "🌷🎢", location: "경기도 용인시 에버랜드",
+    period: "매년 3월 하순 ~ 5월 초순", flower: "튤립 (빨강, 노랑, 분홍 등 다양한 색)",
+    features: ["🌷 100만 송이 넘는 튤립이 가득해요!", "🎨 빨강, 노랑, 분홍, 보라 등 색이 다양해요", "🎢 놀이기구도 탈 수 있어요", "📸 꽃으로 만든 예쁜 작품도 있어요!"]
+  },
+  hampyeong: {
+    title: "함평 나비대축제", month: "🗓️ 4~5월", emoji: "🦋",
+    headerColor: "linear-gradient(135deg, #66bb6a, #43a047)",
+    image: "🦋🌼", location: "전라남도 함평군 함평엑스포공원",
+    period: "매년 4월 하순 ~ 5월 초순", flower: "유채꽃 + 나비",
+    features: ["🦋 예쁜 나비를 가까이서 볼 수 있어요!", "🌼 노란 유채꽃밭이 넓게 펼쳐져요", "🐛 애벌레가 나비가 되는 과정을 배워요", "🎨 나비 만들기 체험도 할 수 있어요!"]
+  },
+  jeju: {
+    title: "제주 유채꽃축제", month: "🗓️ 4월", emoji: "🌻",
+    headerColor: "linear-gradient(135deg, #ffb300, #ff8f00)",
+    image: "🌻🏝️", location: "제주특별자치도",
+    period: "매년 3월 하순 ~ 4월 중순", flower: "유채꽃 (노란색 꽃잎)",
+    features: ["🌻 제주도 전체가 노란색으로 변해요!", "🗻 한라산과 유채꽃을 함께 볼 수 있어요", "🐴 조랑말과 유채꽃을 함께 볼 수 있어요", "🌊 바다 옆 노란 꽃밭이 정말 예뻐요!"]
+  }
+};
+
+function openPopup(key) {
+  const f = festivals[key];
+  document.getElementById('popupHeader').style.background = f.headerColor;
+  document.getElementById('popupTitle').textContent = f.emoji + " " + f.title;
+  document.getElementById('popupMonth').textContent = f.month;
+  const img = document.getElementById('popupImage');
+  img.textContent = f.image; img.style.fontSize = "7.5em"; img.style.background = "#f9fbe7";
+  let html = '';
+  html += '<div class="info-row"><span class="icon">📍</span><span class="text"><strong>장소:</strong> ' + f.location + '</span></div>';
+  html += '<div class="info-row"><span class="icon">📅</span><span class="text"><strong>시기:</strong> ' + f.period + '</span></div>';
+  html += '<div class="info-row"><span class="icon">🌸</span><span class="text"><strong>대표 꽃:</strong> ' + f.flower + '</span></div>';
+  html += '<div class="feature-box"><strong>🎉 축제 특징</strong><br><br>';
+  f.features.forEach(feat => { html += feat + '<br>'; });
+  html += '</div>';
+  document.getElementById('popupBody').innerHTML = html;
+  document.getElementById('overlay').classList.add('active');
+}
+
+function closePopup(event, force) {
+  if (force || event.target === document.getElementById('overlay'))
+    document.getElementById('overlay').classList.remove('active');
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.getElementById('overlay').classList.remove('active');
+});
+</script>
+</body>
+</html>
